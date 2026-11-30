@@ -4,6 +4,8 @@
 
 A Telegram bot you can hand out to friends, clients or a community. Everyone who presses `/start` gets **their own** assistant with its own memory, reminders, news, web search, image generation, voice understanding and file reading. A local language model (Ollama) writes the replies, so there are no per-message fees. You are the admin: you see usage, set limits and ban people.
 
+**No git needed:** [download the latest zip](https://github.com/ilyasaffonovv-commits/public-assistant-bot/releases/latest), unpack, double-click `START.bat` (Windows).
+
 ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![runs](https://img.shields.io/badge/runs-locally-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > **This is a template, not a hosted service.** It contains no tokens, keys or user data. You create your own bot and run it on your own machine.

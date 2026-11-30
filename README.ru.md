@@ -4,6 +4,8 @@
 
 Telegram-бот, которого можно дать друзьям, клиентам или сообществу. Каждый, кто нажал `/start`, получает **своего** ассистента: со своей памятью, напоминаниями, новостями, поиском, генерацией картинок, пониманием голосовых и чтением файлов. Ответы пишет локальная языковая модель (Ollama), поэтому платы за сообщения нет. Ты админ: видишь использование, ставишь лимиты и банишь.
 
+**Git не нужен:** [скачай свежий zip](https://github.com/ilyasaffonovv-commits/public-assistant-bot/releases/latest), распакуй, дважды кликни `START.bat` (Windows).
+
 ![python](https://img.shields.io/badge/python-3.10%2B-blue) ![runs](https://img.shields.io/badge/runs-locally-brightgreen) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 > **Это шаблон, а не готовый сервис.** Токенов, ключей и данных пользователей тут нет. Ты создаёшь своего бота и запускаешь его у себя.
