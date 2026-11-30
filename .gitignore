@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+config.json
+data/
+logs/
+private/
+import/
+venv/
+*.log
+*.db
