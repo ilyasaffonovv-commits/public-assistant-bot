@@ -11,6 +11,15 @@ if not defined PYCMD (
     where python >nul 2>nul && python -c "import sys; sys.exit(0 if sys.version_info>=(3,10) else 1)" >nul 2>nul && set "PYCMD=python"
 )
 if not defined PYCMD (
+    where winget >nul 2>nul && (
+        echo Python 3.10 or newer was not found. Installing Python 3.12 with winget, about 100 MB, one time.
+        echo Python не найден. Ставлю Python 3.12 через winget, около 100 МБ, один раз.
+        winget install -e --id Python.Python.3.12 --scope user --silent --accept-package-agreements --accept-source-agreements
+        if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set PYCMD="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
+    )
+)
+
+if not defined PYCMD (
     echo.
     echo Python 3.10 or newer was not found / Python 3.10+ не найден.
     echo Install it from https://www.python.org/downloads/ and tick "Add python.exe to PATH", then run START.bat again.
