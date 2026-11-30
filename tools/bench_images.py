@@ -1,9 +1,10 @@
 r"""Timing of the bot's picture path on a free machine: python -X utf8 tools/bench_images.py [N]
-Refuses to run unless >= 5 GB RAM is free, nobody holds the GPU lock (C:\AI_MODELS\gpu.lock.d) and Dota is off.
+Refuses to run unless >= 5 GB RAM is free, nobody holds the GPU lock (GPU_LOCK_DIR) and no game is running.
 Takes the lock itself while it works. Writes nothing but numbers (seconds): cold start of ComfyUI, first picture
 (models loading), then N more pictures with the same settings (fixed seeds). Pictures are not saved."""
 from __future__ import annotations
 
+import os
 import asyncio
 import ctypes
 import shutil
@@ -17,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from assistant import config, imagegen  # noqa: E402
 
-LOCK = Path(r"C:\AI_MODELS\gpu.lock.d")
+LOCK = Path(os.environ.get("GPU_LOCK_DIR", "gpu.lock.d"))
 
 
 def free_ram_gb() -> float:

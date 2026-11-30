@@ -33,7 +33,7 @@ log = logging.getLogger("assistant.core")
 
 
 class GpuLock(asyncio.Lock):
-    """The GPU lock also leaves a flag file while held: the Ollama keeper (MAX_SETUP/ollama_keeper.py) then does not
+    """The GPU lock also leaves a flag file while held: an external Ollama keeper script, if you run one, then does not
     load the shared chat model back into VRAM in the middle of a picture (8 GB do not fit both)."""
 
     def __init__(self, flag: Path) -> None:

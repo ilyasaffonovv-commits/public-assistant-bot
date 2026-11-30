@@ -162,7 +162,7 @@ def load(root: Path | None = None) -> Config:
         lock_port=_int(g("LOCK_PORT"), 47832),
         env=env,
         img_hires=_float(g("IMG_HIRES"), 1.35),
-        owner_face_ref=Path(g("OWNER_FACE_REF", r"D:\AI_MODELS\owner_face\owner_sface.npy")),
+        owner_face_ref=Path(g("OWNER_FACE_REF", "data/owner_face.npy")),
     )
 
 
