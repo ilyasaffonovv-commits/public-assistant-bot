@@ -7,7 +7,7 @@ Run it through START.bat (double click). It:
   4. writes .env,
   5. starts the bot.
 
-Flags (for tests and advanced use): --no-install  --no-launch  --reset  --lang ru|en
+Flags (for tests and advanced use): --no-install  --no-launch  --reset  --console  --lang ru|en
 """
 from __future__ import annotations
 
@@ -57,6 +57,12 @@ T = {
         "launch": "Запускаю бота. Окно не закрывай. Напиши своему боту /start.",
         "skip_launch": "Запуск пропущен (--no-launch).",
         "aborted": "Остановлено.",
+        "f_intro": "Ответь на несколько вопросов. Потом программа сама поставит всё нужное (это 3-10 минут) и запустит бота.",
+        "f_token": "Токен бота", "f_token_h": "Создай бота у @BotFather командой /newbot и вставь токен сюда.",
+        "f_owner": "Твой Telegram id (число)", "f_owner_h": "Напиши боту @userinfobot, он ответит твоим id.",
+        "f_name": "Как бот называет себя? (можно пусто)", "f_img": "У меня есть ComfyUI для картинок",
+        "f_path": "Папка ComfyUI", "ok": "Дальше", "cancel": "Отмена",
+        "installing": "Идёт установка пакетов. Это окно с чёрным фоном не закрывай, оно закроется само.",
     },
     "en": {
         "title": "Public Assistant: first-time setup",
@@ -86,6 +92,12 @@ T = {
         "launch": "Starting the bot. Keep this window open. Message your bot /start.",
         "skip_launch": "Launch skipped (--no-launch).",
         "aborted": "Stopped.",
+        "f_intro": "Answer a few questions. The program then installs everything (3-10 minutes) and starts the bot.",
+        "f_token": "Bot token", "f_token_h": "Create a bot with @BotFather (/newbot) and paste the token here.",
+        "f_owner": "Your Telegram id (a number)", "f_owner_h": "Message @userinfobot, it replies with your id.",
+        "f_name": "What should the bot call itself? (may be empty)", "f_img": "I have ComfyUI for images",
+        "f_path": "ComfyUI folder", "ok": "Next", "cancel": "Cancel",
+        "installing": "Installing packages. Keep the black window open, it closes by itself.",
     },
 }
 L = T["en"]
@@ -191,14 +203,73 @@ def ensure_venv(no_install: bool) -> None:
     marker.write_text(stamp)
 
 
+def gui_questions(lang: str) -> bool:
+    """Ask the questions in a window and write .env. Returns False if the user cancelled."""
+    import wizard_gui as g
+    global L
+    L = T[lang]
+    state = {"user": ""}
+
+    def v_token(v: str) -> str | None:
+        if not re.fullmatch(r"\d{6,}:[A-Za-z0-9_-]{20,}", v):
+            return L["token_fmt"]
+        status, user = check_token(v)
+        if status == "bad":
+            return L["token_bad"]
+        state["user"] = user
+        return None
+
+    def v_owner(v: str) -> str | None:
+        return None if v.isdigit() else L["owner_bad"]
+
+    fields = [
+        {"key": "token", "label": L["f_token"], "hint": L["f_token_h"], "validate": v_token},
+        {"key": "owner", "label": L["f_owner"], "hint": L["f_owner_h"], "validate": v_owner},
+        {"key": "name", "label": L["f_name"]},
+        {"key": "img", "label": L["f_img"], "kind": "check", "default": False},
+        {"key": "path", "label": L["f_path"], "default": "C:\\ComfyUI"},
+    ]
+    res = g.run_form(L["title"], L["f_intro"], fields, L["ok"], L["cancel"])
+    if res is None:
+        return False
+    values = {"PUBLIC_BOT_TOKEN": res["token"], "OWNER_ID": res["owner"],
+              "IMAGES_ENABLED": "true" if res["img"] else "false"}
+    if res["name"]:
+        values["BOT_NAME"] = res["name"]
+    if res["img"]:
+        values["COMFY_DIR"] = res["path"]
+    write_env(values)
+    return True
+
+
 def main(argv: list[str]) -> int:
     global L
     os.chdir(ROOT)
-    L = T[pick_language(argv)]
+    use_gui = False
+    lang = None
+    if "--console" not in argv:
+        try:
+            import wizard_gui as g
+            if g.available():
+                use_gui = True
+                if "--lang" in argv and argv.index("--lang") + 1 < len(argv) and argv[argv.index("--lang") + 1] in T:
+                    lang = argv[argv.index("--lang") + 1]
+                else:
+                    lang = g.pick_language()
+                    if lang is None:
+                        return 1
+        except Exception:
+            use_gui = False
+    L = T[lang] if use_gui else T[pick_language(argv)]
     print("\n=== " + L["title"] + " ===\n")
     if sys.version_info < (3, 10):
         say("py_old", v=sys.version.split()[0])
         return 1
+    need_q = not (ENV.exists() and read_env_value("PUBLIC_BOT_TOKEN") and read_env_value("OWNER_ID")) or "--reset" in argv
+    if use_gui and need_q:
+        if not gui_questions(lang):
+            return 1
+        print(L["installing"])
     ensure_venv("--no-install" in argv)
 
     reuse = ENV.exists() and read_env_value("PUBLIC_BOT_TOKEN") and read_env_value("OWNER_ID") and "--reset" not in argv

@@ -71,7 +71,7 @@ The model controls the bot with action lines such as `[[remind: {...}]]`, `[[sea
 Python packages are listed in `requirements.txt` (python-telegram-bot, httpx, ddgs, pillow, nudenet, onnxruntime, opencv, faster-whisper, pypdf, python-docx, openpyxl and others).
 
 ## Quick start
-**Easiest way.** Double-click **`START.bat`**. On the first run it creates the environment, installs the packages (3 to 10 minutes), asks for your bot token and Telegram id, checks the token, offers to download the chat model through Ollama, writes `.env` and starts the bot. Next time it just starts the bot. The manual steps below are for people who prefer them.
+**Easiest way.** Double-click **`START.bat`**. On the first run it creates the environment, installs the packages (3 to 10 minutes), asks for your bot token and Telegram id, checks the token, offers to download the chat model through Ollama, writes `.env` and starts the bot. Next time it just starts the bot. The manual steps below are for people who prefer them. The questions come in a simple window (`START.bat --console` for text questions).
 
 Manual way:
 1. Create the environment and install packages:
